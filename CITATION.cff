@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the study and identify the release or commit used for your analysis."
+title: "Replication package for Shared-Disturbance Performance Bounds and Ordered Verification for Robust Vehicle Platoons"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yu
+    orcid: "https://orcid.org/0009-0009-6295-8912"
+  - family-names: Ren
+    given-names: Linxiang
+  - family-names: Wang
+    given-names: Chenhui
+  - family-names: Feng
+    given-names: Jianbo
+keywords:
+  - vehicle platoons
+  - model predictive control
+  - ordered verification
+  - robust control

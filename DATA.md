@@ -1,0 +1,43 @@
+# Data and method notes
+
+All public inputs live in `data/`. The SHA-256 manifest binds their bytes. A release is a decision context, a candidate is one vector within its bank, and a host attempt is one recorded execution. Counts at these levels have different denominators.
+
+## 13 m Local study
+
+- `local.json.gz` contains 30 contexts indexed 0–29. Each contains the two initial states `x`, the fixed five-move predecessor plan `pre`, the realized shared forcing `eta`, five rounded plans in hexadecimal binary64, the current right-hand side `b`, gradient `f`, sparse dual, active indices and diagnostic records. The actual and nominal starting states coincide here. Methods in bank order are previous release, three sweeps, open-loop predictor, quantized sweeps and feasible gradient step. The previous vector starts at zero and then takes the preceding three-sweep vector.
+- The supplied active set defines a candidate Karush–Kuhn–Tucker system. The script solves it and checks every inequality, multiplier sign, complementary slackness and stationarity. The saved optimizer and candidate flags serve as cross-checks. The program uses the frozen candidate bytes after independently checking construction. Small last-bit differences in regenerated floating products do not change the vector being certified.
+- Each method has a separate decision against zero. Ineligible proposals use the zero branch. The gap and command contributions to the combined cost have weights 0.01 and 0.001 per sample. The common objective constant cancels. The support uses 308 independent box coordinates, the retention target is 1/2 and the two-branch reserve is 2 × 10⁻⁸ m² s.
+- `near_optimizer.csv` is a separate optimizer-near diagnostic from `LOCAL_PAIRS76.csv`. Its 30 comparisons are read at the release level. Its 90 historical branch traces are outside the 179 hashes checked here. The construction and verification medians in Table 2's discussion use saved nanoseconds, including the initial sweep cost for the quantized method.
+
+## 13 m Fleet study
+
+- `fleet.json.gz` holds 30 broad draws (seed 78001302) and 30 distinct conditional draws (seed 78001303). Their indices share storage to save space. There is no pairing between these populations. The script checks the broad zero guard and the separate conditional scaling before admission. All 40 coordinates of the raw conditional state, including the previous commands, receive the same scale.
+- The 45-vector concatenates five moves for each of nine followers. The leader has a zero optional correction. The frozen direction generates 16 candidates by successive powers of two. `first` is zero-based and an empty field means zero fallback. All conditional draws enter the mean and the 20,000 release-bootstrap resamples using NumPy's default generator with seed 78001320. The selection interval uses equal-tailed binomial inversion, conditional on this generator.
+- `maps.npz` contains numeric arrays for the 13 m profile. `C` and `HX` have shapes (5446, 45) and (5446, 40). `L` and `AX` map the plan and initial states into 900 features. `Q` and `Q_error` give the two worker support maps and their numerical enclosures. `local_*` and `pre_*` provide the Local problem and predecessor data. `M`, `B` and `K` carry nominal dynamics and feedback for the two alternating types. Read all NPZ files with `allow_pickle=False`.
+- `signed_q.json.gz` provides losslessly dictionary-coded exact gap and command matrices. For each of 2,140 rows the pairs give the plan column and the index in `values`. Signed edge terms are aggregated before absolute values. The held two-branch reserve is 1.8 × 10⁻⁷ m² s. The exact calculation and the rounded worker use separate arithmetic. The numerical row guard is strictly below −10⁻⁹. The implementation checks current residuals against archived maxima and sign decisions as well as the exact rows. The terminal normals in `terminal.json.gz` act on all four nominal coordinates.
+- The full bank audit counts 450 row passes and 126 joint passes. Worker counts instead stop at the first pass or a terminal decision. A valid rejection hint is bound to its context and all 45 binary64 values. The numerical upper bound is rechecked for the specific vector. The complete final check has separate authority. Traversal indices and final dispositions are checked against `COMPOSITION80.json`. Only the common selected action and its zero comparator are replayed. Equal vectors do not create two independent observations.
+
+## Physical records and units
+
+`commands.npz` stores 119 Local and 60 Fleet command histories. Keys start with `L` or `F`, followed by a two-digit release ID and a branch label. Local retains zero, the ideal benchmark and each qualified method. Fleet retains zero and selected, including both fallbacks. These are controller commands in m/s². State order is position error (m), speed error (m/s), acceleration (m/s²) and the previous actual command (m/s²). Integers in `eta` are divided by 10⁶ and added to the physical input. Their magnitude is at most 0.02 m/s².
+
+Each block has 50 steps of 0.01 s, grouped into five moves of ten steps. The time constants are −0.1 divided by the logarithm of 4/5 or 5/6. The decoder uses an analytic zero-order hold and the original command evaluation order, with decimal precision 80 for Local and 84 for Fleet. The ideal Local benchmark uses its rational optimum and high-precision command before comparison with the stored binary64 sample. Trace digests are over ordered little-endian binary64 records, with Local sample and vehicle indices included. An inconsistency stops reconstruction. Future forcing enters this decoder only after qualification.
+
+`local_releases.csv` and `fleet_releases.csv` report unscaled cost differences in m² s. Positive gain means zero cost minus selected cost. `delta_step` and `delta_jerk` are selected peak minus zero peak, in m/s² and m/s³. In `summary.json`, each Fleet field ending in `_micro` is [mean, lower 95% endpoint, upper 95% endpoint] in 10⁻⁶ m² s.
+
+## 18 m support and timing
+
+| File | Original records | Recalculation |
+|---|---|---|
+| `support.csv` | `exact_panel/caseXX.json` and `edge/bankXX.json` | Recount strict support differences and rerun the shared and copied selection tests using archived row maxima and component bounds. |
+| `p1_effects.csv` | Edge group of `FLEET_PAIRS76.csv` | Check selected indices and median effects including fallbacks. |
+| `stored.csv` | `timing/ATTEMPTS76.jsonl` | Join the two arms by load, setup, release and prefix. Check digests, dispositions, worker counts and strict cutoffs. |
+| `complete.csv` | Six path A transactions and the four B–E attempt logs, including `online79_general/attempts.jsonl` | Recalculate published counts, completion misses and elapsed times from original monotonic timestamps. |
+| `held.csv` | `HELD_ATTEMPTS80.csv` | Check the separate 160 early and 640 factorial records. The factorial letters are unrelated to complete paths A–E. |
+| `kernel_checks.json` | `SUBGRID_FINDING79.json` and `NATIVE_WIDTH79.json` | Reconcile the two point-grid rejections and the archived width counts. The compiled width experiment is outside this package. |
+
+The 18 m support panel uses 520 slots and 5,905 rows for 22 candidates per release, comprising six boundary probes and 16 native proposals. The support file retains the exact audit's displayed support values and strict flags, and separate worker values. The recounted 616 strict improvements exclude 22 additional binary64-only differences. The package starts from archived 18 m bounds and row extrema. It cannot regenerate the full predictor lift or its static enclosures. The 13 m reserve must not be applied to this panel.
+
+`warm` means resident and `competitor` means contended. The stored-map clock excludes building the current predictor. Table 3 counts strictly less than 8 or 10 ms. The published flag is read from a nonempty timestamp, then compared with `complete_ns < cutoff_ns`. In `joint_publication` the first digit is reference and the second ordered, so `01` denotes ordered only. All failed attempts remain. Complete paths A and B end at completion, while C–E report start to return for elapsed-time plots. The deadline always tests completion. The 60 E rows are reused in Figures 4 and G.1.
+
+The release tables, bounds and timing records are reduced extracts of the study archive. The analytic map derivation, all internal optimizer logs, auxiliary sensitivity panels, earlier controller-development cohorts and third-party baselines are outside this minimal package. No hardware timing, worst-case execution-time proof, real-world performance claim or external-controller ranking follows from this replay.
